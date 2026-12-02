@@ -34,7 +34,7 @@
 
     <!-- Discloud roda em Linux: precisa das libs nativas do Skia -->
     <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
-      <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.157.0" />
+      <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.0" />
     </ItemGroup>
 
 </Project>
