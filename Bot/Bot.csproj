@@ -29,7 +29,7 @@
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
       <PackageReference Include="NetCord.Hosting.Services" Version="1.0.0-beta.30" />
       <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-      <PackageReference Include="SkiaSharp" Version="4.157.0" />
+      <PackageReference Include="SkiaSharp" Version="4.158.0" />
     </ItemGroup>
 
     <!-- Discloud roda em Linux: precisa das libs nativas do Skia -->
