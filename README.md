@@ -1,64 +1,84 @@
 # Bangboo Discord Bot
 
-A Discord bot built with C# and [NetCord](https://netcord.dev), hosted on [Discloud](https://discloud.com).
+A Discord bot built with **Go**, [DisGo](https://github.com/disgoorg/disgo) and [gogpu/gg](https://github.com/gogpu/gg), hosted on [Discloud](https://discloud.com).
 
 Hi, I’m @NathanMiguel, and I’m developing a bot to help me moderate my community and streamline some tasks.
 
-This project is currently for my personal use, but I hope to monetize it in the future. 😄
-
 ## Features
 
+- `/ping`: health check command that replies with `pong`
 - `/moderate`: delete messages, timeout, kick, ban and unban members through modals (staff only)
-- `/discloud`: show the bot status or logs from the host, with a refresh button (staff only)
-- `/profile`: show when your (or another member's) account was created
-- `/fab` and `/social`: links to my Fab store and social media
-- Welcome, goodbye, boost and ban cards drawn with SkiaSharp
+- `/profile`: show when your (or another member's) account was created (`pt-BR` localized)
+- `/fab` and `/social`: Components V2 panels with links to my Fab store and social media
+- Welcome, goodbye, boost and ban cards (`2800x560` PNG) drawn in pure Go with `gogpu/gg`
 - Booster role kept in sync with server boosts
-- Mousetrap: anyone who posts in the trap channel is banned (long-time members are unbanned and warned by DM)
+- Mousetrap automod: anyone who posts in the trap channel is banned (long-time members are warned by DM and automatically unbanned)
+- Error middleware for interactions (ephemeral red embed with `action_x` emoji) and gateway events, logged with `log/slog`
 
-## Download and Install
-
----
+## Requirements
 
 - [Git](https://git-scm.com)
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [Go 1.27+](https://go.dev/dl/)
 - [Docker](https://www.docker.com/) (optional, to test the image used on Discloud)
 
 ## Configuration
 
-Copy `Bot/appsettings.json.example` to `Bot/appsettings.json` and fill in:
+Copy `.env.example` to `.env` and fill in your tokens:
 
-```json
-{
-    "Discord": { "Token": "your bot token" },
-    "Discloud": { "Token": "your Discloud API token", "AppId": "your Discloud app id" }
-}
+```env
+BOT_TOKEN=your_discord_bot_token
+DISCLOUD_TOKEN=
+GEMINI_API_KEY=
 ```
 
-`appsettings.json` is ignored by git. The same values can also come from environment variables
-(`Discord__Token`, `Discloud__Token`, `Discloud__AppId`).
+`.env` is ignored by git. In production/Docker, variables can be injected directly into the environment (`godotenv` ignores a missing `.env` file).
 
-Server data lives in `Bot/Data`:
+Server data lives in `data/`:
 
 - `guild.json`: announcement and mousetrap channels, staff (`kernel`, `stf`) and booster roles
-- `colors.json`, `emojis.json`, `fab.json`, `social.json`: embed colors, emoji IDs and links
+- `colors.json`, `emojis.json`, `fab.json`, `social.json`: embed colors, custom emoji IDs and links
 
-Images and fonts used by the cards live in `Bot/Assets`. Command translations live in `Bot/Localizations`.
+Images and fonts used by the member cards live in `assets/` (`cards/`, `fonts/`, `member/`).
+
+> Make sure **Server Members Intent** and **Message Content Intent** are enabled in the Discord Developer Portal.
+
+## Project Structure
+
+```text
+cmd/
+  bot/main.go                 # Entrypoint, config/data loading, graceful shutdown
+internal/
+  apperr/                     # User-facing BotError and error embed builder
+  bot/                        # DisGo client wiring, intents, caches, routes
+  commands/                   # Slash commands and modal responders
+  config/                     # .env + typed env config (godotenv + caarlos0/env)
+  data/                       # Typed JSON loaders (colors, emojis, guild, fab, socials)
+  events/                     # Gateway event listeners (ready, member, ban, message)
+  middleware/                 # Error & panic recovery middleware for interactions/events
+  services/
+    automod/                  # Mousetrap anti-spam service
+    global/                   # Member card PNG generator (gogpu/gg)
+    moderation/               # Staff permission policy
+  ui/                         # Embeds, Components V2 panels, and modal builders
+assets/                       # Card backgrounds, fonts, default avatar
+data/                         # Guild JSON configuration
+```
 
 ## Scripts
 
-- `dotnet run --project Bot`: run the bot
-- `dotnet build`: build the project
+- `go run ./cmd/bot`: run the bot
+- `go build ./...`: compile all packages
+- `go vet ./...`: run static analysis
+- `go test ./...`: run tests
 - `docker build -t bangboo .`: build the Docker image used on Discloud
 
 ## Deploy on Discloud
 
-The app runs from the `Dockerfile` (`MAIN=Dockerfile` in `discloud.config`). Upload the repository root,
-including `Bot/appsettings.json`; `.discloudignore` leaves out build output, the Figma file and the icon pack.
+The app runs from the multi-stage `Dockerfile` (`MAIN=Dockerfile` in `discloud.config`). Upload the repository root; `.discloudignore` leaves out local secrets (`.env`), git metadata, IDE folders, `assets/icons`, and `assets/figma`.
 
-## Thirdparty Libraries
+## Third-Party Libraries
 
-- [NetCord](https://netcord.dev)
-- [Discloud.Net](https://github.com/nathancmiguel/Discloud.NET)
-- [SkiaSharp](https://github.com/mono/SkiaSharp)
-- [Newtonsoft.Json](https://www.newtonsoft.com/json)
+- [disgoorg/disgo](https://github.com/disgoorg/disgo)
+- [gogpu/gg](https://github.com/gogpu/gg)
+- [joho/godotenv](https://github.com/joho/godotenv)
+- [caarlos0/env](https://github.com/caarlos0/env)

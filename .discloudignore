@@ -1,34 +1,30 @@
-# Enviado para a Discloud (raiz do repositório)
+# Enviado para a Discloud (raiz do repositório):
 # - /Dockerfile e /.dockerignore
 # - /discloud.config
-# - /Bot (código, Assets, Data, Localizations e appsettings.json com os tokens)
+# - /go.mod, /go.sum, /cmd, /internal
+# - /data e /assets (sem icons/figma)
 
 # Pastas
 /.git
 /.vscode
 /.idea
-/.vs
 /discloud
-/Bot/bin
-/Bot/obj
-/Bot/.idea
-/Bot/Assets/icons
-/Bot/Assets/figma
+/bin
+/dist
+/assets/icons
+/assets/figma
 
 # Arquivos
 /.env
 /.env.example
 /.gitignore
-/Bangboo.slnx
-/global.json
 /LICENCE
 /README.md
-/Bot/appsettings.json.example
-/Bot/appsettings.Development.json
 
 # Extensões
 *.fig
 *.md
 *.zip
 *.exe
-*.user
+*.test
+*.out

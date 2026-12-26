@@ -1,11 +1,25 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0
+FROM golang:alpine AS builder
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY cmd/ cmd/
+COPY internal/ internal/
+
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/bangboo ./cmd/bot
+
+FROM alpine:3.25
+
+RUN apk add --no-cache ca-certificates
 
 WORKDIR /app
 
-COPY Bot/Bot.csproj Bot/Bot.csproj
+COPY --from=builder /out/bangboo ./bangboo
+COPY data/ ./data/
+COPY assets/cards/ ./assets/cards/
+COPY assets/fonts/ ./assets/fonts/
+COPY assets/member/ ./assets/member/
 
-RUN dotnet restore Bot/Bot.csproj
-COPY Bot/ Bot/
-RUN dotnet publish Bot/Bot.csproj -c Release -o out --no-restore
-
-CMD ["dotnet", "out/Bangboo.dll"]
+CMD ["./bangboo"]
