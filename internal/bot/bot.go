@@ -42,11 +42,16 @@ func New(cfg *config.Config, appData *data.Data, logger *slog.Logger) (*Bot, err
 	r.Use(middleware.InteractionError(appData, logger))
 
 	// Slash commands
-	r.SlashCommand("/ping", commands.Ping)
 	r.SlashCommand("/profile", commands.Profile(appData))
 	r.SlashCommand("/fab", commands.Fab(appData))
 	r.SlashCommand("/social", commands.Social(appData))
 	r.SlashCommand("/moderate", mod.HandleCommand)
+
+	// PARA DESREGISTRAR /cardtest EM PRODUÇÃO:
+	// Comente (ou remova) as 2 linhas marcadas com [TEST] abaixo.
+	// Na próxima inicialização, SetGlobalCommands sobrescreve a lista global
+	// no Discord e remove automaticamente qualquer comando que não esteja nela.
+	//r.SlashCommand("/cardtest", commands.CardTest(globalSvc)) // [TEST]
 
 	// Modal submissions
 	r.Modal("/"+ui.ModalDeleteMessageID, mod.HandleDeleteMessageModal)
@@ -56,11 +61,11 @@ func New(cfg *config.Config, appData *data.Data, logger *slog.Logger) (*Bot, err
 	r.Modal("/"+ui.ModalUnbanID, mod.HandleUnbanModal)
 
 	cmds := []discord.ApplicationCommandCreate{
-		commands.PingDefinition,
 		commands.ProfileDefinition,
 		commands.FabDefinition,
 		commands.SocialDefinition,
 		commands.ModerateDefinition,
+		//commands.CardTestDefinition, // [TEST]
 	}
 
 	eventListener := events.NewListener(appData, globalSvc, automodSvc, logger)

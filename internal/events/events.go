@@ -14,6 +14,7 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/events"
 	"github.com/disgoorg/disgo/rest"
+	"github.com/disgoorg/snowflake/v2"
 
 	"github.com/nathancmiguel/Bangboo/internal/data"
 	"github.com/nathancmiguel/Bangboo/internal/middleware"
@@ -27,7 +28,7 @@ func NewListener(
 	automodSvc *automod.Service,
 	logger *slog.Logger,
 ) bot.EventListener {
-	sendCard := func(client *bot.Client, user discord.User, eventType global.MemberEvent) error {
+	sendCardToChannel := func(client *bot.Client, channelID snowflake.ID, user discord.User, eventType global.MemberEvent) error {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
 
@@ -36,11 +37,22 @@ func NewListener(
 			return fmt.Errorf("generate card: %w", err)
 		}
 
-		_, err = client.Rest.CreateMessage(appData.Guild.Channels.Announcement, discord.MessageCreate{
+		_, err = client.Rest.CreateMessage(channelID, discord.MessageCreate{
 			Content: fmt.Sprintf("<t:%d:F>", time.Now().Unix()),
 			Files:   []*discord.File{discord.NewFile("card.png", "", bytes.NewReader(png))},
 		})
 		return err
+	}
+
+	sendCardToSystemChannel := func(client *bot.Client, guildID snowflake.ID, user discord.User, eventType global.MemberEvent) error {
+		channelID, ok := resolveSystemChannelID(client, guildID, logger)
+		if !ok {
+			logger.Warn("guild has no system channel configured; skipping member card",
+				slog.Uint64("guild_id", uint64(guildID)),
+			)
+			return nil
+		}
+		return sendCardToChannel(client, channelID, user, eventType)
 	}
 
 	return &events.ListenerAdapter{
@@ -58,7 +70,7 @@ func NewListener(
 			if e.Member.User.Bot {
 				return nil
 			}
-			return sendCard(e.Client(), e.Member.User, global.EventJoin)
+			return sendCardToSystemChannel(e.Client(), e.GuildID, e.Member.User, global.EventJoin)
 		}),
 
 		OnGuildMemberLeave: middleware.EventHandler(logger, "guild_member_leave", func(e *events.GuildMemberLeave) error {
@@ -66,7 +78,7 @@ func NewListener(
 				return nil
 			}
 
-			// Skip the leave card if the member was banned (BanAdd sends the mod card instead).
+			// Skip the leave card if the member was banned (GuildBan sends the mod card instead).
 			ban, err := e.Client().Rest.GetBan(e.GuildID, e.User.ID)
 			if err != nil {
 				var restErr *rest.Error
@@ -77,7 +89,7 @@ func NewListener(
 				return nil
 			}
 
-			return sendCard(e.Client(), e.User, global.EventLeave)
+			return sendCardToSystemChannel(e.Client(), e.GuildID, e.User, global.EventLeave)
 		}),
 
 		OnGuildMemberUpdate: middleware.EventHandler(logger, "guild_member_update", func(e *events.GuildMemberUpdate) error {
@@ -99,14 +111,36 @@ func NewListener(
 			if err := e.Client().Rest.AddMemberRole(e.GuildID, e.Member.User.ID, boosterRole); err != nil {
 				return fmt.Errorf("add booster role: %w", err)
 			}
-			return sendCard(e.Client(), e.Member.User, global.EventBoost)
+			return sendCardToChannel(e.Client(), appData.Guild.Channels.Announcement, e.Member.User, global.EventBoost)
 		}),
 
 		OnGuildBan: middleware.EventHandler(logger, "guild_ban", func(e *events.GuildBan) error {
 			if e.User.Bot {
 				return nil
 			}
-			return sendCard(e.Client(), e.User, global.EventMod)
+			return sendCardToSystemChannel(e.Client(), e.GuildID, e.User, global.EventMod)
 		}),
 	}
+}
+
+func resolveSystemChannelID(client *bot.Client, guildID snowflake.ID, logger *slog.Logger) (snowflake.ID, bool) {
+	if guild, ok := client.Caches.Guild(guildID); ok {
+		if guild.SystemChannelID != nil {
+			return *guild.SystemChannelID, true
+		}
+		return 0, false
+	}
+
+	guild, err := client.Rest.GetGuild(guildID, false)
+	if err != nil {
+		logger.Error("failed to fetch guild for system channel",
+			slog.Uint64("guild_id", uint64(guildID)),
+			slog.Any("error", err),
+		)
+		return 0, false
+	}
+	if guild.SystemChannelID == nil {
+		return 0, false
+	}
+	return *guild.SystemChannelID, true
 }

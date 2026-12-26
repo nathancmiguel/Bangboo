@@ -75,3 +75,18 @@ func ErrorEmbed(appData *data.Data, err error) discord.Embed {
 		WithColor(appData.Colors.Danger).
 		WithDescription(fmt.Sprintf("%s %s", emojiPrefix, Summary(err)))
 }
+
+// ErrorComponents builds a Components V2 red container prefixed with the 'X' emoji.
+// Used when updating an interaction message that already has MessageFlagIsComponentsV2 set.
+func ErrorComponents(appData *data.Data, err error) []discord.LayoutComponent {
+	emojiPrefix := "❌"
+	if e, ok := appData.Emojis.Get("action_x"); ok {
+		emojiPrefix = e.String()
+	}
+
+	return []discord.LayoutComponent{
+		discord.NewContainer(
+			discord.NewTextDisplay(fmt.Sprintf("%s %s", emojiPrefix, Summary(err))),
+		).WithAccentColor(appData.Colors.Danger),
+	}
+}

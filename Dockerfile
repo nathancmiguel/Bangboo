@@ -14,9 +14,12 @@ FROM alpine:latest
 
 RUN apk add --no-cache ca-certificates
 
+ENV GOMEMLIMIT=100MiB
+
 WORKDIR /app
 
 COPY --from=builder /out/bangboo ./bangboo
+COPY .env ./.env
 COPY data/ ./data/
 COPY assets/cards/ ./assets/cards/
 COPY assets/fonts/ ./assets/fonts/

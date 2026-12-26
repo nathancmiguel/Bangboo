@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"runtime/debug"
+	"strings"
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
@@ -78,6 +79,16 @@ func respondWithError(e *handler.InteractionEvent, appData *data.Data, logger *s
 	if _, updateErr := e.UpdateInteractionResponse(discord.MessageUpdate{
 		Embeds: &[]discord.Embed{embed},
 	}); updateErr != nil {
+		if isComponentsV2Error(updateErr) {
+			components := apperr.ErrorComponents(appData, err)
+			if _, v2Err := e.UpdateInteractionResponse(discord.MessageUpdate{
+				Components: &components,
+			}); v2Err == nil {
+				return
+			} else {
+				updateErr = v2Err
+			}
+		}
 		logger.Error("failed to update interaction with error response",
 			slog.String("interaction", interactionName(e)),
 			slog.Any("error", updateErr),
@@ -88,6 +99,10 @@ func respondWithError(e *handler.InteractionEvent, appData *data.Data, logger *s
 func isAlreadyAcknowledged(err error) bool {
 	var restErr *rest.Error
 	return errors.As(err, &restErr) && restErr.Code == alreadyAcknowledgedCode
+}
+
+func isComponentsV2Error(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "MESSAGE_CANNOT_USE_LEGACY_FIELDS_WITH_COMPONENTS_V2")
 }
 
 func interactionName(e *handler.InteractionEvent) string {
