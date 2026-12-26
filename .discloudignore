@@ -15,7 +15,6 @@
 /assets/figma
 
 # Arquivos
-/.env
 /.env.example
 /.gitignore
 /LICENCE

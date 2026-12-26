@@ -2,8 +2,7 @@
 .gitignore
 .vscode
 .idea
-.env
-.env.*
+.env.example
 bin
 dist
 assets/icons
