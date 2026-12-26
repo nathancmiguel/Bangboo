@@ -54,11 +54,11 @@ func New(cfg *config.Config, appData *data.Data, logger *slog.Logger) (*Bot, err
 	//r.SlashCommand("/cardtest", commands.CardTest(globalSvc)) // [TEST]
 
 	// Modal submissions
-	r.Modal("/"+ui.ModalDeleteMessageID, mod.HandleDeleteMessageModal)
-	r.Modal("/"+ui.ModalTimeoutID, mod.HandleTimeoutModal)
-	r.Modal("/"+ui.ModalKickID, mod.HandleKickModal)
-	r.Modal("/"+ui.ModalBanID, mod.HandleBanModal)
-	r.Modal("/"+ui.ModalUnbanID, mod.HandleUnbanModal)
+	r.Modal(ui.ModalDeleteMessageID, mod.HandleDeleteMessageModal)
+	r.Modal(ui.ModalTimeoutID, mod.HandleTimeoutModal)
+	r.Modal(ui.ModalKickID, mod.HandleKickModal)
+	r.Modal(ui.ModalBanID, mod.HandleBanModal)
+	r.Modal(ui.ModalUnbanID, mod.HandleUnbanModal)
 
 	cmds := []discord.ApplicationCommandCreate{
 		commands.ProfileDefinition,

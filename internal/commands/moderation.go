@@ -125,7 +125,7 @@ func (m *Moderation) HandleCommand(cmdData discord.SlashCommandInteractionData, 
 	case "ban":
 		return e.Modal(ui.BanModal())
 	case "unban":
-		bans, err := e.Client().Rest.GetBans(guildID, 25, 0, 0)
+		bans, err := e.Client().Rest.GetBans(guildID, 0, 0, 25)
 		if err != nil {
 			return apperr.Wrap("Failed to fetch banned members.", err)
 		}

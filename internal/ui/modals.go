@@ -5,11 +5,11 @@ import (
 )
 
 const (
-	ModalDeleteMessageID = "modal/moderate/delete-message"
-	ModalTimeoutID       = "modal/moderate/timeout"
-	ModalKickID          = "modal/moderate/kick"
-	ModalBanID           = "modal/moderate/ban"
-	ModalUnbanID         = "modal/moderate/unban"
+	ModalDeleteMessageID = "/modal/moderate/delete-message"
+	ModalTimeoutID       = "/modal/moderate/timeout"
+	ModalKickID          = "/modal/moderate/kick"
+	ModalBanID           = "/modal/moderate/ban"
+	ModalUnbanID         = "/modal/moderate/unban"
 
 	FieldDeleteUsers = "delete-message-users"
 	FieldDeleteLimit = "delete-message-limit"
@@ -133,7 +133,7 @@ func UnbanModal(bans []discord.Ban) discord.ModalCreate {
 	for _, b := range bans {
 		opt := discord.NewStringSelectMenuOption(b.User.EffectiveName(), b.User.ID.String())
 		if b.Reason != nil && *b.Reason != "" {
-			opt = opt.WithDescription(*b.Reason)
+			opt = opt.WithDescription(truncate(*b.Reason, 100))
 		}
 		options = append(options, opt)
 	}
@@ -155,4 +155,13 @@ func UnbanModal(bans []discord.Ban) discord.ModalCreate {
 			),
 		},
 	}
+}
+
+// truncate limits s to max characters (Discord rejects longer option descriptions).
+func truncate(s string, max int) string {
+	r := []rune(s)
+	if len(r) <= max {
+		return s
+	}
+	return string(r[:max-1]) + "…"
 }
