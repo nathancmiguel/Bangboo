@@ -26,6 +26,6 @@ reqwest = { version = "0.13" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0" }
 skia-safe = { version = "0.159", features = ["textlayout"] }
-tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio = { version = "1.55", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 tracing = { version = "0.1" }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
